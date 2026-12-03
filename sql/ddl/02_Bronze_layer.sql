@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS bronze_layer.raw_youtube(
+id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+payload JSONB ,
+region_code VARCHAR(10) NOT NULL,
+batch_id UUID NOT NULL DEFAULT gen_random_uuid(),
+ingested_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+

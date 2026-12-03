@@ -2,30 +2,37 @@ import requests
 import json
 from datetime import date as dt
 from log import logger
-from config import api_key
+from config import YOUTUBE_API_KEY,YOUTUBE_URL
 
 
+def extract(YOUTUBE_URL:str,REGION_CODE:str,MAXIMUM_RESULT:int):
+    params = {
+        'part': 'snippet,statistics,contentDetails',
+        'chart': 'mostPopular',
+        'regionCode': REGION_CODE,
+        'maxResults': MAXIMUM_RESULT,
+        "key": YOUTUBE_API_KEY}
 
-def extract_data(url:str,region_code:str,maxium_result:int):
-    # Set the parameters for the API request
-    params={
-        'part':'snippet,statistics,contentDetails',
-        'chart':'mostPopular',
-        'regionCode':region_code,
-        'maxResults':maxium_result,
-        'key':api_key
-    }
     try:
-        # Make the API request
-        response=requests.get(url,params=params)
-        # Check if the request was successful or Not
-        logger.info(f"STATUS ::{response.raise_for_status()}")
-        #Check Data found
-        logger.info(f"TOTAL DATA FOUND ::{len(response.json()['items'])}")
+        response = requests.get(
+            YOUTUBE_URL,
+            params=params,
+            timeout=30)
+        data=response.json()
+        logger.info(f" STATUS  | {response.status_code}")
+        logger.info(f"Total Data Found | {len(data.get('items',[]))}")
+        return data
+    except requests.exceptions.HTTPError as e:
+        logger.error(f" Extraction failed | HTTP status : {e.response.status_code}")
+    except requests.exceptions.Timeout as e:
+        logger.error(f" Extraction failed | API Request Timeout : {e}")
+    except requests.exceptions.RequestException as e:
+        logger.error(f" Extraction failed | API Request Failed : {e}")
+    except ValueError as e:
+        logger.error(f" Extraction failed | Invalid JSON response: {e}")
+        raise RuntimeError("Extraction failed")
 
-        return response.json()
-    except Exception as e:
-        logger.info(f"Error:{e}")
-        raise e
+
+
 
 
